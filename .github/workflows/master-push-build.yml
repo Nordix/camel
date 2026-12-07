@@ -39,6 +39,13 @@ jobs:
           server-username: NORDIX_ARTIFACTORY_USER
           server-password: NORDIX_ARTIFACTORY_TOKEN
           java-version: ${{ matrix.java }}
+      - name: Check secrets are set
+        run: |
+          [ -n "$U" ] && echo "user set" || echo "user EMPTY"
+          [ -n "$T" ] && echo "token set" || echo "token EMPTY"
+        env:
+          U: ${{ secrets.NORDIX_ARTIFACTORY_USER }}
+          T: ${{ secrets.NORDIX_ARTIFACTORY_TOKEN }}
       - name: Cache Maven Repository
         uses: actions/cache@v4
         with:
