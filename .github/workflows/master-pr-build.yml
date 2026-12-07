@@ -35,6 +35,9 @@ jobs:
       uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
       with:
         distribution: 'temurin'
+        server-id: nordix-allies-mvn
+        server-username: NORDIX_ARTIFACTORY_USER
+        server-password: NORDIX_ARTIFACTORY_TOKEN
         java-version: ${{ matrix.java }}
     - name: Cache Maven Repository
       uses: actions/cache@v4
@@ -44,5 +47,11 @@ jobs:
         restore-keys: ${{ runner.os }}-m2
     - name: Build camel
       run: ./mvnw clean install -DskipTests
+      env:
+        NORDIX_ARTIFACTORY_USER: ${{ secrets.NORDIX_ARTIFACTORY_USER }}
+        NORDIX_ARTIFACTORY_TOKEN: ${{ secrets.NORDIX_ARTIFACTORY_TOKEN }}
     - name: mvn sourcecheck
       run: ./mvnw -V -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120 --no-transfer-progress -Psourcecheck -Dcheckstyle.failOnViolation=true -DskipTests checkstyle:checkstyle verify
+      env:
+        NORDIX_ARTIFACTORY_USER: ${{ secrets.NORDIX_ARTIFACTORY_USER }}
+        NORDIX_ARTIFACTORY_TOKEN: ${{ secrets.NORDIX_ARTIFACTORY_TOKEN }}
