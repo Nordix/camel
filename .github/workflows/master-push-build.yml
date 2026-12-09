@@ -31,19 +31,33 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Set up JDK ${{ matrix.java }}
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
-        with:
-          distribution: 'temurin'
-          java-version: ${{ matrix.java }}
       - name: Cache Maven Repository
         uses: actions/cache@v4
         with:
           path: ~/.m2
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-m2
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: 'temurin'
+          server-id: nordix-allies-mvn
+          server-username: NORDIX_ARTIFACTORY_USER
+          server-password: NORDIX_ARTIFACTORY_TOKEN
+          java-version: ${{ matrix.java }}
+      - name: Check secrets are set
+        run: |
+          [ -n "$U" ] && echo "user set" || echo "user EMPTY"
+          [ -n "$T" ] && echo "token set" || echo "token EMPTY"
+          grep -q nordix-allies-mvn ~/.m2/settings.xml && echo "settings has nordix server" || echo "settings MISSING nordix server"
+        env:
+          U: ${{ secrets.NORDIX_ARTIFACTORY_USER }}
+          T: ${{ secrets.NORDIX_ARTIFACTORY_TOKEN }}
       - name: mvn sourcecheck
         run: ./mvnw -V -Dhttp.keepAlive=false -Dmaven.wagon.http.pool=false -Dmaven.wagon.httpconnectionManager.ttlSeconds=120 --no-transfer-progress -Psourcecheck -Dcheckstyle.failOnViolation=true -DskipTests checkstyle:checkstyle verify
+        env:
+          NORDIX_ARTIFACTORY_USER: ${{ secrets.NORDIX_ARTIFACTORY_USER }}
+          NORDIX_ARTIFACTORY_TOKEN: ${{ secrets.NORDIX_ARTIFACTORY_TOKEN }}
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v3
         with:
